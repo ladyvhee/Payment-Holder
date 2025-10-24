@@ -1,0 +1,132 @@
+# Business Transaction Escrow Platform
+
+A secure, trustless escrow system for B2B transactions built on the Stacks blockchain. This smart contract enables safe commerce between businesses by holding funds until delivery confirmation, with automated fund release, dispute resolution, and platform fee management.
+
+## Overview
+The Business Transaction Escrow Platform provides a decentralized solution for business-to-business transactions, eliminating the need for traditional escrow services. The contract manages the entire transaction lifecycle from order creation to fund release, with built-in dispute resolution mechanisms.
+
+## Features
+- **Secure Fund Holding**: Funds are held in escrow until delivery is confirmed
+- **Multi-Stage Order Tracking**: Complete lifecycle management from payment to delivery
+- **Automated Fund Release**: Smart contract handles payments to sellers after confirmation
+- **Dispute Resolution**: Built-in mechanism for handling transaction disputes
+- **Platform Fee Management**: Configurable commission rates with automated collection
+- **Expiration Protection**: Automatic refunds for expired orders
+- **Transaction History**: Track all orders per user
+
+## Order States
+
+The contract manages orders through the following states:
+
+- `AWAITING-PAYMENT` (0): Order created, waiting for buyer payment
+- `PAYMENT-RECEIVED` (1): Funds deposited to escrow
+- `GOODS-IN-TRANSIT` (2): Seller has shipped the goods
+- `DELIVERY-CONFIRMED` (3): Buyer confirmed receipt
+- `FUNDS-RELEASED` (4): Payment released to seller
+- `UNDER-DISPUTE` (5): Transaction is disputed
+- `CANCELLED` (6): Order cancelled before payment
+- `REFUND-PROCESSED` (7): Funds returned to buyer
+
+## Key Functions
+### Order Creation
+
+```clarity
+(initialize-business-transaction supplier payment-amount description validity-duration)
+```
+Creates a new escrow order with specified supplier, amount, description, and expiration period.
+
+### Payment & Escrow
+
+```clarity
+(deposit-payment-to-escrow transaction-id)
+```
+Buyer deposits funds into escrow to secure the transaction.
+
+### Shipment Tracking
+
+```clarity
+(update-shipment-status transaction-id tracking-info)
+```
+Seller updates order status when goods are shipped.
+
+```clarity
+(acknowledge-successful-delivery transaction-id)
+```
+Buyer confirms successful delivery of goods.
+
+### Fund Release
+
+```clarity
+(finalize-transaction-and-release-funds transaction-id)
+```
+Releases escrowed funds to seller after delivery confirmation. Platform commission is automatically deducted.
+
+### Dispute Management
+
+```clarity
+(initiate-transaction-dispute transaction-id reason)
+```
+Either party can raise a dispute with justification.
+
+```clarity
+(adjudicate-dispute transaction-id refund-to-buyer resolution-explanation)
+```
+Contract administrator resolves disputes (admin-only function).
+
+### Cancellation & Refunds
+
+```clarity
+(cancel-pending-transaction transaction-id)
+```
+Cancel order before payment is made.
+
+```clarity
+(process-expiration-refund transaction-id)
+```
+Process automatic refund for expired orders.
+## Read-Only Functions
+
+- `fetch-order-details`: Get complete order information
+- `fetch-dispute-information`: Get dispute details
+- `fetch-user-transaction-history`: Get user's order history
+- `get-current-commission-rate`: Get platform fee rate
+- `get-dispute-window-duration`: Get dispute resolution period
+- `fetch-accumulated-fees`: Get collected fees for an address
+- `calculate-fee-breakdown`: Calculate fees for a given amount
+
+## Security Features
+
+- **Authorization Checks**: All functions verify caller permissions
+- **State Validation**: Ensures orders can only progress through valid states
+- **Expiration Protection**: Automatic refunds for stalled transactions
+- **Same-Party Prevention**: Prevents self-transactions
+- **Input Validation**: Validates all parameters including descriptions and amounts
+
+## Error Codes
+| Code | Description |
+|------|-------------|
+| 100 | Unauthorized access |
+| 101 | Owner-only operation |
+| 102 | Order not found |
+| 103 | Order already exists |
+| 104 | Invalid order state |
+| 105 | Insufficient balance |
+| 106 | Payment transfer failed |
+| 107 | Order expired |
+| 108 | Order not yet expired |
+| 109 | Invalid payment amount |
+| 110 | Dispute not found |
+| 111 | Dispute already resolved |
+| 112 | Same party transaction |
+| 113 | Invalid expiration duration |
+| 114 | Invalid description |
+| 115 | Invalid dispute reason |
+| 116 | Invalid window duration |
+
+## Administrative Functions
+
+Contract administrator can:
+- Configure platform commission rates
+- Adjust dispute resolution windows
+- Resolve disputes between parties
+- Withdraw accumulated platform fees
